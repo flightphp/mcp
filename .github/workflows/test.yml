@@ -26,12 +26,16 @@ jobs:
           tools: composer:v2
 
       - name: Install dependencies
+        if: matrix.php != '8.1'
         run: composer install --no-progress --no-interaction --prefer-dist
 
-      # composer.lock pins PHPUnit 11, which needs PHP >= 8.2. On PHP 8.1 use PHPUnit 10 instead (CI only, lock file unchanged).
-      - name: Use PHPUnit 10 on PHP 8.1
+      # composer.lock pins PHPUnit 11, which needs PHP >= 8.2, so composer install can't run on 8.1.
+      # On PHP 8.1, install runtime deps from the lock and use PHPUnit 10 instead (CI only, lock file unchanged).
+      - name: Install dependencies on PHP 8.1
         if: matrix.php == '8.1'
-        run: composer require --dev --no-interaction --no-progress --update-with-dependencies "phpunit/phpunit:^10.5"
+        run: |
+          composer install --no-dev --no-progress --no-interaction --prefer-dist
+          composer require --dev --no-interaction --no-progress --update-with-dependencies "phpunit/phpunit:^10.5"
 
       - name: Run tests
         run: vendor/bin/phpunit --colors=never
