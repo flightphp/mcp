@@ -29,13 +29,11 @@ jobs:
         if: matrix.php != '8.1'
         run: composer install --no-progress --no-interaction --prefer-dist
 
-      # composer.lock pins PHPUnit 11, which needs PHP >= 8.2, so composer install can't run on 8.1.
-      # On PHP 8.1, install runtime deps from the lock and use PHPUnit 10 instead (CI only, lock file unchanged).
+      # composer.lock pins symfony/finder 7.3 and PHPUnit 11, which both need PHP >= 8.2, so composer install can't run on 8.1.
+      # On PHP 8.1, resolve 8.1-compatible versions within composer.json constraints and use PHPUnit 10 (CI only, lock file unchanged).
       - name: Install dependencies on PHP 8.1
         if: matrix.php == '8.1'
-        run: |
-          composer install --no-dev --no-progress --no-interaction --prefer-dist
-          composer require --dev --no-interaction --no-progress --update-with-dependencies "phpunit/phpunit:^10.5"
+        run: composer update --no-progress --no-interaction --prefer-dist --with "phpunit/phpunit:^10.5"
 
       - name: Run tests
         run: vendor/bin/phpunit --colors=never
